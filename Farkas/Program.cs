@@ -1,9 +1,10 @@
-using System.Formats.Asn1;
-using System.Globalization;
-using System.Runtime.InteropServices;
-using System.Runtime.Serialization;
+using System.ComponentModel.DataAnnotations;
+using System.IO.Pipes;
+using System.Runtime.CompilerServices;
+using System.Security.Cryptography.X509Certificates;
+using Microsoft.VisualBasic;
 
-namespace MyApp {
+namespace Das {
     internal class Program {
         static void Main(string[] args) {
             // 1. Feladat
@@ -40,39 +41,56 @@ namespace MyApp {
             foreach (var item in stats) Console.WriteLine($"{item.Key}. nap: {item.Value} rádióamatőr");
             
             // 5. Feladat
-            Console.WriteLine("\n5. Feladat");
-
             using (StreamWriter sw = new StreamWriter("adaas.txt")) {
-                List<Veetel> rendezett = new List<Veetel>();
-                foreach (var item in vetelek.OrderBy(p => p.iNap).ToList()) rendezett.Add(item);
+                List<Veetel> rendezett = [.. vetelek.OrderBy(p => p.iNap).ToList()];
+                char[] eredmeny = new char[90];
+                
+                for (int i = 0; i < rendezett.Count() - 1; i++) {
+                    if (i == 0) { 
+                        for (int j = 0; j < rendezett[i].sFeljegyes.Length; j++) {
+                            eredmeny[j] = rendezett[i].sFeljegyes[j];
+                        }
+                    }
 
-                for (int i = 0; i < rendezett.Count(); ++i) {
+                    if (Veetel.IsTheSameDay(rendezett[i], rendezett[i + 1], rendezett)) {
+                        Veetel.CheckNote(eredmeny, rendezett[i].sFeljegyes);
+                    }
+
+                    if (!Veetel.IsTheSameDay(rendezett[i], rendezett[i + 1], rendezett)) {
+                        string? end = "";
+                        foreach (char c in eredmeny) end += c;
+                        sw.WriteLine(end);
+                        
+                        end = "";
+                        eredmeny = new char[90];
+                    }
+
+                   // if ()
                     
                 }
-
-                string? worker = "";
-                    
             }
-        }
+        
+            // 7. Feladat
+            Console.WriteLine("\n7. Feladat");
 
-        public bool isTheSame(Veetel v1, Veetel v2) {
-            bool value = true;
+            Console.Write("Adja meg a nap sorszámát! ");
+            int? input = int.Parse(Console.ReadLine() ?? "0");
 
-            
-            
-            return value;
-        }
+            Console.Write("Adja meg a rádióamatőr sorszámát! ");
+            int? input2 = int.Parse(Console.ReadLine() ?? "0");
 
-        public bool Szame(string szo) {
-            bool valasz = true;
-
-            for (ushort i = 0; i < szo.Length; i++) {
-                if (szo[i] < '0' || szo[i] > '9') {
-                    valasz = false;
-                }
+            int k = 0;
+            while (k < vetelek.Count() && (vetelek[k].iNap != input || vetelek[k].iAmator != input2)) {
+                k++;
             }
 
-            return valasz;
+            if (k == vetelek.Count())
+            {
+                Console.WriteLine("Nincs ilyen feljegyzés");
+            }
+            else {
+                Console.WriteLine(vetelek[k].EgyedSzam() == -1 ? "Nincs információ" : ("A megfigyelt egyedek száma: " +vetelek[k].EgyedSzam()));                
+            }
         }
     }
 }

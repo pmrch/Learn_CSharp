@@ -1,0 +1,10 @@
+8 3
+1 CAGT
+3 GTA
+5 ACCT
+8 2
+2 TTT
+7 GG
+8 2
+2 TTTT
+5 GG

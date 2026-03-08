@@ -1,0 +1,10 @@
+root = true
+
+[*.cs]
+# Turn off all formatting rules
+indent_style = unset
+indent_size = unset
+insert_final_newline = unset
+csharp_new_line_before_open_brace = none
+csharp_indent_block_contents = false
+csharp_indent_braces = false
