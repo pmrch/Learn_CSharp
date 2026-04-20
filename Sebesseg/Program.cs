@@ -113,31 +113,20 @@ internal class Program {
 
     static void Feladat6(string townName) {
         Console.WriteLine("\n6. feladat");
-
-        Dictionary<string, int> townMarks = [];
         var townToCheck = entries.Where(x => x.Value == townName).MinBy(y => y.Key);
+        string nearestTownName = "";
 
-        (string, int)? otherTown = null;  
-        (string?, int) nearestTown = ("", 0);
+        var prevTown = entries.LastOrDefault(x => x.Key < townToCheck.Key && x.Value.Contains("Varos"));
+        var prevTownEnd = entries.FirstOrDefault(x => x.Key > prevTown.Key && x.Value.Contains(']'));
+        var nextTown = entries.FirstOrDefault(x => x.Key > townToCheck.Key && x.Value.Contains("Varos"));
 
-        try {
-            var prevTown = entries.Last(x => x.Key < townToCheck.Key && x.Value.Contains("Varos"));
-            var prevTownEnd = entries.First(x => x.Key > prevTown.Key && x.Value.Contains(']'));
-            nearestTown = (prevTown.Value, prevTownEnd.Key);
-
-            var nextTown = entries.First(x => x.Key > townToCheck.Key && x.Value.Contains("Varos"));
-            otherTown = (nextTown.Value, nextTown.Key);        
-        } catch (InvalidOperationException) {
-            if (nearestTown.Item1 == "" && nearestTown.Item2 == 0) {
-                var nextTown = entries.First(x => x.Key > townToCheck.Key && x.Value.Contains("Varos"));
-                nearestTown = (nextTown.Value, nextTown.Key);
-            }
+        if (nextTown.Value == null) { nearestTownName = prevTown.Value; } 
+        else if (prevTown.Value == null) { nearestTownName = nextTown.Value; } 
+        else {
+            nearestTownName = townToCheck.Key - prevTownEnd.Key < nextTown.Key - townToCheck.Key
+                ? prevTown.Value
+                : nextTown.Value;
         }
-
-        string nearestTownName = otherTown?.Item2 - townToCheck.Key > nearestTown.Item2 - townToCheck.Key
-            ? nearestTown.Item1!
-            : otherTown?.Item1 
-            ?? nearestTown.Item1!;
 
         Console.WriteLine($"A legközelebbi település: {nearestTownName}");
     }
