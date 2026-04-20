@@ -107,6 +107,7 @@ internal class Program {
     }
 
     static void Feladat7() {
+        // 7. Feladat
 
     }
 }
