@@ -1,0 +1,14 @@
+[*.cs]
+# Turn off analyzer-based formatting (Roslyn options)
+dotnet_style_require_accessibility_modifiers = none:silent
+dotnet_style_qualification_for_field = false:silent
+dotnet_style_qualification_for_property = false:silent
+dotnet_style_qualification_for_method = false:silent
+dotnet_style_qualification_for_event = false:silent
+
+[*.cs]
+# Disable automatic formatting behaviors
+indent_style = unset
+indent_size = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
