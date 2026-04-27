@@ -1,8 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-using System.Runtime.InteropServices;
-using System.Xml;
-
-namespace Belepteto;
+﻿namespace Belepteto;
 
 struct EntryCard {
     public string id;
@@ -11,7 +7,7 @@ struct EntryCard {
 }
 
 internal class Program {
-    static List<EntryCard> entryCards = [];
+    private static readonly List<EntryCard> entryCards = [];
     static uint numEaten = 0;
 
     static void Main(string[] _) {
@@ -49,7 +45,7 @@ internal class Program {
 
     static void Feladat3() {
         // 3. Feladat
-        var lateStudents = entryCards.Where(x => x.entryTime > TimeSpan.Parse("7:50") 
+        IEnumerable<EntryCard> lateStudents = entryCards.Where(x => x.entryTime > TimeSpan.Parse("7:50") 
             && x.entryTime <= TimeSpan.Parse("8:15")
             && x.eventId == 1
            );
@@ -64,7 +60,7 @@ internal class Program {
         // 4. Feladat
         Console.WriteLine("4. feladat");
 
-        var studentsFed = entryCards.Where(x => x.eventId == 3).DistinctBy(x => x.id).Count();
+        int studentsFed = entryCards.Where(static x => x.eventId == 3).DistinctBy(static x => x.id).Count();
         numEaten = (uint)studentsFed;
         Console.WriteLine($"A menzán aznap {studentsFed} tanuló ebédelt.");
     }
@@ -89,26 +85,40 @@ internal class Program {
         TimeSpan breakStarted = TimeSpan.Parse("10:50");
         TimeSpan breakEnded = TimeSpan.Parse("11:00");
 
-        var studentsOutsideAccounting = entryCards.Where(x => 
+        IEnumerable<EntryCard> studentsOutsideAccounting = entryCards.Where(x =>
             x.eventId == 1 &&
             x.entryTime > breakStarted &&
             x.entryTime < breakEnded
         );
 
-        var studentsLeftOnce = entryCards.Where(x =>
-            studentsOutsideAccounting.Contains(x)
-            && entryCards.Count(y => y.id == x.id && y.eventId == 2) != 
+        IEnumerable<EntryCard> studentsLeftOnce = entryCards.Where(x =>
+            studentsOutsideAccounting.Contains(x) && 
+            entryCards.Count(y => y.id == x.id && y.eventId == 2) != 
             entryCards.Count(y => y.id == x.id && y.eventId == 1)
         );
 
-        foreach (var item in studentsLeftOnce) {
+        foreach (EntryCard item in studentsLeftOnce) {
             Console.Write($"{item.id} ");
         }
     }
 
     static void Feladat7() {
         // 7. Feladat
+        Console.WriteLine("\n7. feladat");
 
+        Console.Write("Egy tanuló azonosítója=");
+        string id = Console.ReadLine()!;
+
+        EntryCard firstEnetered = entryCards.FirstOrDefault(x => x.id == id && x.eventId == 1);
+        EntryCard lastLeft = entryCards.FirstOrDefault(x => x.id == id && x.eventId == 2);
+
+        if (firstEnetered.eventId == 0) {
+            Console.WriteLine("Ilyen azonosítójú tanuló aznap nem volt az iskolában.");
+            return;
+        }
+
+        TimeSpan firstLastDiff = lastLeft.entryTime - firstEnetered.entryTime;
+        Console.WriteLine($"A tanuló érkezése és távozása között {firstLastDiff.Hours} óra {firstLastDiff.Minutes} perc telt el.");
     }
 }
 
